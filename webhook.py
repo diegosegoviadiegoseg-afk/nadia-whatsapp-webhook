@@ -12,7 +12,16 @@ Rutas:
   GET /health : ok
   GET /privacy : politica de privacidad de la app Nadia (para Meta for Developers)
   GET /data-deletion : instrucciones para eliminar los datos de usuario
+  GET /terms : terminos del servicio de la app Nadia (para Meta for Developers)
 """
+
+TERMS_HTML = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Terminos del Servicio - Nadia</title></head><body>
+<h1>Terminos del Servicio - Nadia</h1>
+<p>Ultima actualizacion: 26 de noviembre de 2026.</p>
+<p>Nadia es el asistente personal de Diego Segovia, asesor de telefonia. Esta aplicacion usa la API de WhatsApp Business de Meta unicamente para recibir y responder mensajes de WhatsApp enviados por clientes al numero de WhatsApp Business de Diego Segovia (+52 1 844 182 1125), con el fin de atenderlos, cotizar planes y equipos de AT&amp;T Prime, y agendar citas en sucursal, sin compromiso.</p>
+<p>Las cotizaciones son informativas y sin compromiso; la contratacion, verificacion de identidad y entrega de equipos se realizan en sucursal. El usuario puede dejar de recibir mensajes en cualquier momento escribiendo "No me interesa" o pidiendo la eliminacion de sus datos en <a href="/data-deletion">/data-deletion</a>.</p>
+<p>El servicio se presta tal cual, sin garantias, y puede cambiar o suspenderse en cualquier momento. Contacto: Diego Segovia, WhatsApp Business +52 1 844 182 1125.</p>
+</body></html>"""
 
 PRIVACY_HTML = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Politica de Privacidad - Nadia</title></head><body>
 <h1>Politica de Privacidad - Nadia</h1>
@@ -82,6 +91,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, PRIVACY_HTML.encode(), "text/html; charset=utf-8")
         if parsed.path in ("/data-deletion", "/data-deletion/"):
             return self._send(200, DATA_DELETION_HTML.encode(), "text/html; charset=utf-8")
+        if parsed.path in ("/terms", "/terms/"):
+            return self._send(200, TERMS_HTML.encode(), "text/html; charset=utf-8")
         if parsed.path in ("/webhook", "/webhook/"):
             qs = parse_qs(parsed.query)
             mode = qs.get("hub.mode", [""])[0]
