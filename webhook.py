@@ -10,7 +10,33 @@ Rutas:
   POST /webhook : Meta entrega mensajes, se guardan en inbox.json
   GET /inbox?key=... : Nadia lee mensajes nuevos, con ?clear=1 los borra tras leerlos
   GET /health : ok
+  GET /privacy : politica de privacidad de la app Nadia (para Meta for Developers)
+  GET /data-deletion : instrucciones para eliminar los datos de usuario
 """
+
+PRIVACY_HTML = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Politica de Privacidad - Nadia</title></head><body>
+<h1>Politica de Privacidad - Nadia</h1>
+<p>Ultima actualizacion: 26 de noviembre de 2026.</p>
+<p>Nadia es el asistente personal de Diego Segovia, asesor de Prime, distribuidor autorizado de AT&amp;T en Mexico. Esta aplicacion usa la API de WhatsApp Business de Meta unicamente para recibir y responder mensajes de WhatsApp enviados por clientes al numero de WhatsApp Business de Diego Segovia (+52 1 844 182 1125), con el fin de atenderlos, cotizar planes y equipos, y agendar citas en sucursal.</p>
+<h2>Datos que recopilamos</h2>
+<p>Recibimos a traves del webhook de WhatsApp: el numero de telefono del remitente, el contenido del mensaje y la fecha y hora del mensaje. No recopilamos contrasenas, datos bancarios ni ubicacion.</p>
+<h2>Uso de los datos</h2>
+<p>Los datos se usan solo para responder al cliente que escribio, darle seguimiento a su cotizacion o cita, y mejorar la atencion. No vendemos, alquilamos ni compartimos los datos con terceros, excepto con Meta como proveedor de WhatsApp y con Render como proveedor de alojamiento del webhook.</p>
+<h2>Conservacion</h2>
+<p>Los mensajes se conservan solo el tiempo necesario para atender al cliente y despues se eliminan a peticion del usuario. El titular puede pedir la eliminacion de sus datos en cualquier momento, ver <a href="/data-deletion">/data-deletion</a>.</p>
+<h2>Contacto</h2>
+<p>Responsable: Diego Segovia, asesor AT&amp;T Prime. WhatsApp Business: +52 1 844 182 1125.</p>
+</body></html>"""
+
+DATA_DELETION_HTML = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Eliminacion de datos - Nadia</title></head><body>
+<h1>Eliminacion de datos de usuario - Nadia</h1>
+<p>Si escribiste al WhatsApp Business de Diego Segovia (+52 1 844 182 1125) y quieres que eliminemos tus mensajes y tu numero de telefono de nuestros registros, hazlo asi:</p>
+<ol>
+<li>Envia un mensaje de WhatsApp al +52 1 844 182 1125 con el texto: "Eliminar mis datos".</li>
+<li>O escribe a Diego Segovia por ese mismo numero indicando tu numero y que quieres la eliminacion de tus datos.</li>
+</ol>
+<p>Eliminaremos tus mensajes y tu numero de nuestro webhook en un plazo maximo de 30 dias y te confirmaremos por WhatsApp cuando quede hecho. No conservamos copias despues de la eliminacion.</p>
+</body></html>"""
 import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -52,6 +78,10 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/health":
             return self._send(200, b"ok", "text/plain")
+        if parsed.path in ("/privacy", "/privacy/"):
+            return self._send(200, PRIVACY_HTML.encode(), "text/html; charset=utf-8")
+        if parsed.path in ("/data-deletion", "/data-deletion/"):
+            return self._send(200, DATA_DELETION_HTML.encode(), "text/html; charset=utf-8")
         if parsed.path in ("/webhook", "/webhook/"):
             qs = parse_qs(parsed.query)
             mode = qs.get("hub.mode", [""])[0]
